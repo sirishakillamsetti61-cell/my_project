@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* UPDATED COLORS */
+  --bg: #F4F1EA;
+  --surface: #FFFFFF;
+  --surface2: #F7F5EF;
+  --surface3: #EAE4D8;
+
+  --border: rgba(80,55,20,0.09);
+  --border2: rgba(80,55,20,0.17);
+
+  --text: #18140E;
+  --text2: #574A38;
+  --text3: #A0907A;
+
+  /* UPDATED GOLD */
+  --accent: #C69214;
+  --accent-dark: #A67C10;
+  --accent-light: #FFF3CC;
+  --accent-rgb: 198,146,20;
+
+  --num-bg: #FFFFFF;
+  --num-hover: #F3EEE5;
+  --num-active: #E8E1D4;
+
+  --op-bg: #F6EEDB;
+  --op-hover: #EBDDCC;
+  --op-active: #E0CFB0;
+
+  --fn-bg: #EFE8DA;
+  --fn-hover: #E5DCCB;
+  --fn-active: #DACFBD;
+
+  --shadow:
+    0 0 0 1px rgba(80,55,20,0.06),
+    0 6px 18px rgba(80,40,5,0.12),
+    0 20px 50px rgba(80,40,5,0.12);
+
+  /* UPDATED DISPLAY */
+  --display-bg: #F3EBD9;
+  --display-top: #E8DFC8;
+
+  --transition: 0.18s ease;
+}
+
+/* PAGE */
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+/* CALC BODY */
+.calc-body {
+  width: 320px;
+  background: var(--surface);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* DISPLAY */
+.display-area {
+  padding: 1.4rem;
+  background: linear-gradient(160deg, var(--display-top), var(--display-bg));
+  text-align: right;
+}
+
+.expression-line {
+  font-size: 12px;
+  color: var(--text3);
+}
+
+.result-line {
+  font-size: 36px; /* slightly reduced */
+  font-family: 'DM Mono';
+}
+
+/* BUTTON GRID */
+.btn-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+}
+
+/* BUTTON */
+.btn {
+  height: 68px; /* slightly smaller */
+  font-size: 17px;
+  border: none;
+  background: var(--num-bg);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+/* HOVER IMPROVEMENT */
+.btn:hover {
+  background: var(--num-hover);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.08);
+}
+
+.btn:active {
+  background: var(--num-active);
+  transform: scale(0.95);
+}
+
+/* OPERATOR */
+.btn.op {
+  background: var(--op-bg);
+  color: var(--accent);
+  font-size: 20px;
+}
+
+/* FUNCTION */
+.btn.fn {
+  background: var(--fn-bg);
+  font-size: 13px;
+}
+
+/* EQUALS */
+.btn.eq {
+  background: var(--accent);
+  color: white;
+  font-size: 22px;
+}
+
+.btn.eq:hover {
+  background: var(--accent-dark);
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.35);
+}
+
+/* ZERO */
+.btn.zero {
+  grid-column: span 2;
+}
+
+/* HISTORY */
+.history-row {
+  padding: 6px 12px;
+  font-size: 11px;
+  background: var(--surface2);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="calc-body">
+  <div class="display-area">
+    <div class="expression-line" id="expr"></div>
+    <div class="result-line" id="display">0</div>
+  </div>
+
+  <div class="history-row">
+    <span id="hist">—</span>
+    <button onclick="clearHist()">clear</button>
+  </div>
+
+  <div class="btn-grid">
+    <button class="btn fn" onclick="press('AC')">AC</button>
+    <button class="btn fn" onclick="press('+/-')">+/-</button>
+    <button class="btn fn" onclick="press('%')">%</button>
+    <button class="btn op" onclick="press('÷')">÷</button>
+
+    <button class="btn" onclick="press('7')">7</button>
+    <button class="btn" onclick="press('8')">8</button>
+    <button class="btn" onclick="press('9')">9</button>
+    <button class="btn op" onclick="press('×')">×</button>
+
+    <button class="btn" onclick="press('4')">4</button>
+    <button class="btn" onclick="press('5')">5</button>
+    <button class="btn" onclick="press('6')">6</button>
+    <button class="btn op" onclick="press('−')">−</button>
+
+    <button class="btn" onclick="press('1')">1</button>
+    <button class="btn" onclick="press('2')">2</button>
+    <button class="btn" onclick="press('3')">3</button>
+    <button class="btn op" onclick="press('+')">+</button>
+
+    <button class="btn zero" onclick="press('0')">0</button>
+    <button class="btn" onclick="press('.')">.</button>
+    <button class="btn eq" onclick="press('=')">=</button>
+  </div>
+</div>
+
+<script>
+let current = '0', expr = '', op = null, fresh = false, histArr = [];
+
+function fmt(n) {
+  if (isNaN(n) || !isFinite(n)) return 'Error';
+  return parseFloat(n.toPrecision(10)).toString();
+}
+
+function updateDisplay() {
+  document.getElementById('display').textContent = current;
+  document.getElementById('expr').textContent = expr;
+}
+
+function press(k) {
+  if (k === 'AC') {
+    current = '0'; expr = ''; op = null;
+  } else if (['÷','×','−','+'].includes(k)) {
+    expr = current + ' ' + k;
+    op = k;
+    fresh = true;
+  } else if (k === '=') {
+    const [a] = expr.split(' ');
+    const res = calc(parseFloat(a), op, parseFloat(current));
+    current = res;
+    expr = '';
+  } else {
+    if (current === '0' || fresh) {
+      current = k;
+      fresh = false;
+    } else {
+      current += k;
+    }
+  }
+  updateDisplay();
+}
+
+function calc(a, op, b) {
+  if (op === '+') return fmt(a + b);
+  if (op === '−') return fmt(a - b);
+  if (op === '×') return fmt(a * b);
+  if (op === '÷') return b === 0 ? 'Error' : fmt(a / b);
+}
+
+function clearHist() {
+  document.getElementById('hist').textContent = '—';
+}
+
+updateDisplay();
+</script>
+
+</body>
+</html>
